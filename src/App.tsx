@@ -7,6 +7,7 @@ import NoteView from './pages/NoteView';
 import SharedNote from './pages/SharedNote';
 import Chat from './pages/Chat';
 import type { ReactNode } from 'react';
+import { Toaster } from 'react-hot-toast';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -18,6 +19,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function App() {
   return (
     <AuthProvider>
+      <div> <Toaster /></div>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<AuthPage />} />

@@ -136,9 +136,8 @@ notesRouter.delete('/:id', requireAuth, async (req, res) => {
 // Access a note via its share link token (no auth required — link is the secret)
 notesRouter.get('/shared/:token', async (req, res) => {
   const rows = await sql`
-    SELECT n.id, n.title, n.body, n.visibility, n.created_at, n.updated_at,
-           u.id AS owner_id, u.display_name AS owner_name
-    FROM notes n JOIN users u ON u.id = n.owner_id
+    SELECT n.title, n.body, n.visibility, n.created_at, n.updated_at
+    FROM notes n
     WHERE n.share_token = ${req.params.token} AND n.visibility = 'link'
   `;
   if (!rows[0]) {

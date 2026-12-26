@@ -6,5 +6,5 @@ import { sql } from './db.js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const schema = readFileSync(join(__dirname, 'schema.sql'), 'utf8');
 await sql.unsafe(schema);
-console.log('Schema applied');
+console.log('✅✅ Schema applied, successfull bro');
 await sql.end();

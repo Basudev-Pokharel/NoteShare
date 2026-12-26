@@ -45,6 +45,7 @@ messagesRouter.post('/conversations', async (req, res) => {
     return;
   }
   const [a, b] = me < other ? [me, other] : [other, me];
+  // firstorUpdate the conversation table based on the users request to chat and user receiving message.
   const rows = await sql`
     INSERT INTO conversations (user_a, user_b) VALUES (${a}, ${b})
     ON CONFLICT (user_a, user_b) DO UPDATE SET user_a = EXCLUDED.user_a

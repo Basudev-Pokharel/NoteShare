@@ -56,6 +56,7 @@ export default function Chat() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
+      <title>Messages</title>
       <nav className="bg-white border-b border-zinc-200">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="font-semibold text-zinc-900">NoteShare</Link>

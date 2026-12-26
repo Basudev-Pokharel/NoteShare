@@ -9,9 +9,14 @@ export default function AuthPage() {
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const { login, signup } = useAuth();
+  const { user, login, signup } = useAuth();
   const navigate = useNavigate();
 
+  if (user) {
+    navigate('/');
+    return null;
+  }
+  
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
@@ -51,6 +56,7 @@ export default function AuthPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
+          {mode === 'login' ? <title>Sign in to get started</title> : <title>Sign up and start your journey</title>}
           <input
             className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400"
             type="password"
@@ -70,7 +76,7 @@ export default function AuthPage() {
           </button>
         </form>
         <button
-          className="mt-4 w-full text-sm text-zinc-500 hover:text-zinc-800"
+          className="mt-4 w-full text-sm text-zinc-500 hover:text-zinc-800 cursor-pointer"
           onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}
         >
           {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}

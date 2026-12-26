@@ -45,6 +45,7 @@ export default function NoteEditor() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
+      <title>{isEdit ? 'Edit note' : 'New note'}</title>
       <nav className="bg-white border-b border-zinc-200">
         <div className="max-w-3xl mx-auto px-4 py-3">
           <button onClick={() => navigate('/')} className="text-sm text-zinc-500 hover:text-zinc-900">

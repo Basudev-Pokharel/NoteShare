@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import type { Note, Visibility } from '../types';
+import toast, { Toaster } from 'react-hot-toast';
 import { useAuth } from '../auth';
 
 const VISIBILITY_META: Record<Visibility, { label: string; className: string }> = {
@@ -37,6 +38,22 @@ export default function Home() {
   const copyShareLink = (note: Note) => {
     const url = `${window.location.origin}/shared/${note.share_token}`;
     navigator.clipboard.writeText(url);
+      toast.custom((t) => (
+      <div
+        className={`flex items-center gap-3 rounded-lg bg-gray-900 px-2 py-1 text-white shadow-lg ${t.visible ? 'animate-enter' : 'animate-leave'
+          }`}
+      >
+        <span className="flex-1 text-sm">Link copied successfully!</span>
+        <button
+          onClick={() => toast.dismiss(t.id)}
+          className="w-fit border border-transparent rounded-none rounded-r-lg p-1 flex items-center justify-center text-sm font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+        >               
+          Close
+        </button> 
+      </div>
+    ), {position:"top-right",
+      removeDelay:-5,
+    });
   };
 
   const remove = async (id: string) => {
@@ -47,6 +64,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
+      {tab==='mine' ? <title>Your feed</title> : <title>Explore feed</title>}
       <nav className="bg-white border-b border-zinc-200">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="font-semibold text-zinc-900">NoteShare</Link>
@@ -78,7 +96,7 @@ export default function Home() {
           </div>
           <Link
             to="/notes/new"
-            className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-700"
+            className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-700 cursor-pointer"
           >
             + New note
           </Link>
@@ -103,6 +121,9 @@ export default function Home() {
                       <VisibilityBadge visibility={note.visibility} />
                     </div>
                     <p className="text-sm text-zinc-600 line-clamp-2 whitespace-pre-wrap">{note.body}</p>
+                    <Link to={`/notes/${note.id}`} className="text-sm underline text-zinc-500 hover:text-zinc-700 truncate">
+                      see more
+                    </Link>
                     <p className="text-xs text-zinc-400 mt-2">
                       {tab === 'feed' && note.owner_name ? `by ${note.owner_name} · ` : ''}
                       {new Date(note.created_at).toLocaleDateString()}
@@ -113,7 +134,7 @@ export default function Home() {
                       {note.visibility === 'link' && note.share_token && (
                         <button
                           onClick={() => copyShareLink(note)}
-                          className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-50"
+                          className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                         >
                           Copy link
                         </button>

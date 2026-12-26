@@ -1,0 +1,202 @@
+[
+  {
+    "id": "a1b2c3d4-0001-4000-8000-000000000001",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "The Super El Niño of 2026",
+    "body": "This year's El Niño reached 'super' levels, and climate change amplified its effects everywhere. From threatening coral reefs to fueling severe droughts across Central America, the weather shifts have been brutal. Farmers and coastal towns are already feeling the long-term squeeze as we head into 2027.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-01T09:15:00Z",
+    "updated_at": "2026-12-01T09:15:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0002-4000-8000-000000000002",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "Oceans Hit 10 Straight Years of Record Warmth",
+    "body": "The ocean absorbs roughly 91% of excess heat trapped by greenhouse gases, and 2026 is on track to be the tenth consecutive year of record ocean warmth. Rising sea levels are already pushing saltwater into farmland and displacing communities living near the coast.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-03T11:30:00Z",
+    "updated_at": "2026-12-03T11:30:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0003-4000-8000-000000000003",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "Electric Cars Outsell Petrol in the EU",
+    "body": "A huge milestone dropped this December: electric vehicles officially outsold petrol cars across the European Union over a full year. Combined with wind and solar overtaking fossil fuels in EU electricity generation, the shift in Europe is moving way faster than people predicted.",
+    "visibility": "link",
+    "share_token": "eu-ev-milestone-2026",
+    "created_at": "2026-12-05T14:20:00Z",
+    "updated_at": "2026-12-05T14:20:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0004-4000-8000-000000000004",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "AI Data Centers vs. Local Power Grids",
+    "body": "The AI boom has sparked a massive wave of new data center construction. Communities living next to these facilities are dealing with skyrocketing electricity bills and heavy water consumption. It raises a big question about how we balance rapid tech growth with local resources.",
+    "visibility": "private",
+    "share_token": null,
+    "created_at": "2026-12-07T16:45:00Z",
+    "updated_at": "2026-12-07T16:45:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0005-4000-8000-000000000005",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "Strait of Hormuz Disruption and Diesel Prices",
+    "body": "When conflict disrupted the Strait of Hormuz this year, roughly a fifth of the world's oil and LNG supply got stuck. Global diesel prices jumped by nearly a third compared to 2025, pushing many small farmers and businesses toward solar power as a more reliable lifeline.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-09T08:10:00Z",
+    "updated_at": "2026-12-09T08:10:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0006-4000-8000-000000000006",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "High Seas Treaty Officially Takes Effect",
+    "body": "Early in 2026, the High Seas Treaty finally took effect, introducing legally binding rules to protect ocean ecosystems outside of national waters. The next major test is the upcoming summit to decide how countries will actually enforce marine protected areas.",
+    "visibility": "link",
+    "share_token": "high-seas-treaty-note",
+    "created_at": "2026-12-11T10:05:00Z",
+    "updated_at": "2026-12-11T10:05:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0007-4000-8000-000000000007",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "EU Deforestation Regulation Goes Live",
+    "body": "Starting this month, large companies selling coffee, cocoa, soy, and beef in the EU have to prove their products didn't come from recently cleared forests. After plenty of delays and debates over supply chain tracking, the rule could be a turning point for global forest conservation.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-13T12:40:00Z",
+    "updated_at": "2026-12-13T12:40:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0008-4000-8000-000000000008",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "Spain Wildfire Risk Jumps 20-Fold",
+    "body": "Researchers found that climate change made extreme tinderbox weather at least 20 times more likely in central Spain this year. Intense wildfires degraded air quality up to 400 kilometers away, turning what used to be rare disasters into recurring seasonal threats.",
+    "visibility": "private",
+    "share_token": null,
+    "created_at": "2026-12-15T15:00:00Z",
+    "updated_at": "2026-12-15T15:00:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0009-4000-8000-000000000009",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "COP31 Discussions in Antalya",
+    "body": "The biggest climate summit of 2026 wrapped up in Antalya, Turkey, with Australia leading negotiations. A lot of the talk centered on adapting to temperatures passing 1.5°C and helping developing nations handle rising climate-driven economic losses.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-17T18:25:00Z",
+    "updated_at": "2026-12-17T18:25:00Z"
+  },
+  {
+    "id": "a1b2c3d4-0010-4000-8000-000000000010",
+    "owner_id": "11111111-1111-4111-8111-111111111111",
+    "title": "Nature as Urban Flood Defense",
+    "body": "With devastating floods hitting South Asia and extreme heat sweeping cities, urban planners are turning back to nature for protection. Restored wetlands like the ones in Kigali soak up floodwater, while tree-lined green corridors in Medellín help cool down city streets naturally.",
+    "visibility": "link",
+    "share_token": "urban-nature-defense",
+    "created_at": "2026-12-19T20:00:00Z",
+    "updated_at": "2026-12-19T20:00:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0001-4000-8000-000000000001",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "Nuclear Power Makes a Comeback",
+    "body": "At this year's G20 summit, leaders from India, Japan, Poland, and Canada all voiced strong support for a 'nuclear renaissance'. Small modular reactors are getting a ton of attention as countries look for steady, low-carbon power to back up wind and solar.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-02T07:45:00Z",
+    "updated_at": "2026-12-02T07:45:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0002-4000-8000-000000000002",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "375 Million Green Jobs on the Horizon?",
+    "body": "While everyone worries about AI replacing jobs, a new WRI report points out that the low-carbon transition could actually create nearly 375 million extra jobs over the next decade. Most of that growth is projected in energy, construction, manufacturing, and agriculture.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-04T10:15:00Z",
+    "updated_at": "2026-12-04T10:15:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0003-4000-8000-000000000003",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "China's Q3 Carbon Emissions Drop",
+    "body": "Driven by a massive rollout of wind and solar projects alongside a dip in coal and oil use, China's emissions shrank by 3.1% in the third quarter of 2026. That's their sharpest quarterly drop since the pandemic, showing how fast renewable scaling can shift the numbers.",
+    "visibility": "link",
+    "share_token": "china-q3-emissions-26",
+    "created_at": "2026-12-06T13:30:00Z",
+    "updated_at": "2026-12-06T13:30:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0004-4000-8000-000000000004",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "Extreme Heat Hazards at Major Sports Events",
+    "body": "Climate analyses showed that extreme heat hazards for World Cup host venues nearly doubled compared to 1994. Scientists are recommending extended halftimes, misting stations, and free drinking water just to keep players and spectators safe during summer matches.",
+    "visibility": "private",
+    "share_token": null,
+    "created_at": "2026-12-08T17:10:00Z",
+    "updated_at": "2026-12-08T17:10:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0005-4000-8000-000000000005",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "Forest Fires Burning Twice as Much Cover",
+    "body": "Global Nature Watch data released in 2026 confirmed that forest fires now burn more than twice as much tree cover per year as they did two decades ago. In tropical regions, it's over three times as much due to hotter, drier conditions and land-use changes.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-10T09:50:00Z",
+    "updated_at": "2026-12-10T09:50:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0006-4000-8000-000000000006",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "Ancient Mosaic Found at Aristotle's School",
+    "body": "Archaeologists uncovered a massive, well-preserved mosaic at the site believed to be the 'world's first university' where Aristotle taught Alexander the Great. It's wild to think how much history is still sitting just beneath the surface waiting to be found.",
+    "visibility": "link",
+    "share_token": "aristotle-mosaic-find",
+    "created_at": "2026-12-12T11:20:00Z",
+    "updated_at": "2026-12-12T11:20:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0007-4000-8000-000000000007",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "US Hospitals Pushing AI vs. Nurse Feedback",
+    "body": "A big debate is heating up in healthcare this year: hospital administrators are aggressively rolling out AI tools to cut costs and speed up charting, while many nurses report that the software actually adds friction and makes patient care harder.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-14T14:05:00Z",
+    "updated_at": "2026-12-14T14:05:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0008-4000-8000-000000000008",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "Renewables Overtake Gas Globally in April",
+    "body": "For the first time in history, renewable energy generated more of the world's electricity than natural gas during the month of April. Even in the US, green energy briefly beat gas back in March—proving that economics and falling solar costs are driving the momentum.",
+    "visibility": "private",
+    "share_token": null,
+    "created_at": "2026-12-16T16:40:00Z",
+    "updated_at": "2026-12-16T16:40:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0009-4000-8000-000000000009",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "Escalating Spring Heat During Hajj",
+    "body": "May temperatures in Mecca hit levels normally reserved for peak summer in the 1980s, running 3.5°C above pre-industrial averages. Scientists warn that if global warming reaches 3°C, almost all future Hajj pilgrimages will face dangerous heat conditions.",
+    "visibility": "public",
+    "share_token": null,
+    "created_at": "2026-12-18T19:15:00Z",
+    "updated_at": "2026-12-18T19:15:00Z"
+  },
+  {
+    "id": "b2c3d4e5-0010-4000-8000-000000000010",
+    "owner_id": "22222222-2222-4222-8222-222222222222",
+    "title": "The Rapid Loss of Continental Freshwater",
+    "body": "A new climate science report highlights 'continental drying' as a major risk going into 2027. Rising temperatures paired with heavier agricultural water use are depleting groundwater reserves fast, putting both food production and local ecosystems under heavy stress.",
+    "visibility": "link",
+    "share_token": "freshwater-loss-report",
+    "created_at": "2026-12-20T21:30:00Z",
+    "updated_at": "2026-12-20T21:30:00Z"
+  }
+]

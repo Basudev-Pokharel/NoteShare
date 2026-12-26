@@ -43,6 +43,7 @@ export default function NoteView() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
+      <title>{note.title}</title>
       <nav className="bg-white border-b border-zinc-200">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="text-sm text-zinc-500 hover:text-zinc-900">← Back</Link>

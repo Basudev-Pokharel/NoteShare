@@ -13,6 +13,7 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
 app.use('/api/auth', authRouter);
 app.use('/api/notes', notesRouter);
 app.use('/api/messages', messagesRouter);
@@ -22,6 +23,7 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+// for testing locally in my wifi mimicing internet: 0.0.0.0
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`API listening on http://localhost:${PORT}`);
 });

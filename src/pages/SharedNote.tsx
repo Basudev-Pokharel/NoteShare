@@ -28,6 +28,7 @@ export default function SharedNote() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
+      <title>{note.title ?? 'Untitled'}</title>
       <nav className="bg-white border-b border-zinc-200">
         <div className="max-w-3xl mx-auto px-4 py-3">
           <Link to="/" className="font-semibold text-zinc-900">NoteShare</Link>
@@ -37,7 +38,7 @@ export default function SharedNote() {
         <article className="bg-white rounded-xl border border-zinc-200 p-6">
           <p className="text-xs text-amber-700 bg-amber-50 inline-block px-2 py-0.5 rounded-full mb-3">Shared via link</p>
           <h1 className="text-2xl font-semibold text-zinc-900 mb-2">{note.title || 'Untitled'}</h1>
-          <p className="text-sm text-zinc-500 mb-4">by {note.owner_name}</p>
+          <p className="text-sm text-zinc-500 mb-4">by {note.owner_name ?? 'Anonymous'}</p>
           <div className="text-zinc-800 whitespace-pre-wrap leading-relaxed">{note.body}</div>
         </article>
         <p className="mt-4 text-sm text-zinc-500">
