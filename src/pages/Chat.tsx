@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import { ArrowLeft, Send, Video } from 'lucide-react';
 import { api } from '../api';
 import type { Conversation, Message } from '../types';
 import { useAuth } from '../auth';
+import { useCall } from '../call';
+import { getSocket } from '../socket';
 
 export default function Chat() {
   const { conversationId } = useParams<{ conversationId: string }>();
@@ -11,6 +15,7 @@ export default function Chat() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const { user } = useAuth();
+  const { call, startCall } = useCall();
   const navigate = useNavigate();
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -18,21 +23,42 @@ export default function Chat() {
 
   useEffect(() => {
     loadConversations();
-    const t = setInterval(loadConversations, 5000);
-    return () => clearInterval(t);
   }, []);
 
+  // Join the socket room and load history when a conversation opens
   useEffect(() => {
     if (!conversationId) {
       setMessages([]);
       return;
     }
-    let active = true;
-    const load = () =>
-      api.messages(conversationId).then((m) => { if (active) setMessages(m); }).catch((e) => setError(e.message));
-    load();
-    const t = setInterval(load, 3000);
-    return () => { active = false; clearInterval(t); };
+    const socket = getSocket();
+    setMessages([]);
+    api.messages(conversationId)
+      .then(setMessages)
+      .catch((e) => setError(e.message));
+    socket.emit('conversation:join', conversationId, (res: { ok: boolean }) => {
+      if (!res.ok) setError('Could not join conversation');
+    });
+    return () => {
+      socket.emit('conversation:leave', conversationId);
+    };
+  }, [conversationId]);
+
+  // Live messages + conversation list updates over socket.io
+  useEffect(() => {
+    const socket = getSocket();
+    // We only join one conversation room at a time, so anything arriving here belongs to it
+    const onMessage = (msg: Message) => {
+      setMessages((ms) => (ms.some((m) => m.id === msg.id) ? ms : [...ms, msg]));
+    };
+    const onUpdated = () => loadConversations();
+    socket.on('message:new', onMessage);
+    socket.on('conversation:updated', onUpdated);
+    return () => {
+      socket.off('message:new', onMessage);
+      socket.off('conversation:updated', onUpdated);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
 
   useEffect(() => {
@@ -40,18 +66,19 @@ export default function Chat() {
   }, [messages]);
 
   const active = conversations.find((c) => c.conversation_id === conversationId);
+  const inCallWithPeer = call && active && call.peerId === active.other_id;
 
-  const send = async (e: FormEvent) => {
+  const send = (e: FormEvent) => {
     e.preventDefault();
     const body = draft.trim();
     if (!body || !conversationId) return;
     setDraft('');
-    try {
-      const msg = await api.sendMessage(conversationId, body);
-      setMessages((ms) => [...ms, msg]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Send failed');
-    }
+    getSocket().emit('message:send', { conversationId, body }, (res: { ok: boolean; error?: string }) => {
+      if (!res.ok) {
+        setDraft(body);
+        toast.error(res.error ?? 'Message failed to send');
+      }
+    });
   };
 
   return (
@@ -60,13 +87,15 @@ export default function Chat() {
       <nav className="bg-white border-b border-zinc-200">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="font-semibold text-zinc-900">NoteShare</Link>
-          <Link to="/" className="text-sm text-zinc-500 hover:text-zinc-900">← Notes</Link>
+          <Link to="/" className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 transition-colors">
+            <ArrowLeft size={16} /> Notes
+          </Link>
         </div>
       </nav>
       <main className="max-w-4xl mx-auto px-4 py-6">
         <h1 className="text-xl font-semibold text-zinc-900 mb-4">Messages</h1>
         <div className="grid gap-4 md:grid-cols-[280px_1fr]">
-          <aside className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <aside className="bg-white rounded-xl border border-zinc-200 overflow-hidden self-start">
             {conversations.length === 0 ? (
               <p className="p-4 text-sm text-zinc-500">No conversations yet. Message someone from a public note.</p>
             ) : (
@@ -75,7 +104,7 @@ export default function Chat() {
                   <li key={c.conversation_id}>
                     <button
                       onClick={() => navigate(`/chat/${c.conversation_id}`)}
-                      className={`w-full text-left px-4 py-3 hover:bg-zinc-50 ${conversationId === c.conversation_id ? 'bg-zinc-100' : ''}`}
+                      className={`w-full text-left px-4 py-3 hover:bg-zinc-50 transition-colors ${conversationId === c.conversation_id ? 'bg-zinc-100' : ''}`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium text-zinc-900">{c.other_name}</span>
@@ -96,8 +125,20 @@ export default function Chat() {
               <p className="p-6 text-sm text-zinc-500">Select a conversation, or open a public note and click “Message”.</p>
             ) : (
               <>
-                <div className="border-b border-zinc-200 px-4 py-3">
-                  <p className="text-sm font-medium text-zinc-900">{active?.other_name ?? 'Conversation'}</p>
+                <div className="border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-zinc-900">{active?.other_name ?? 'Conversation'}</p>
+                    {inCallWithPeer && <p className="text-xs text-emerald-600">In call</p>}
+                  </div>
+                  {active && !inCallWithPeer && (
+                    <button
+                      onClick={() => startCall(conversationId, active.other_id, active.other_name)}
+                      title="Start video call"
+                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
+                    >
+                      <Video size={14} /> Call
+                    </button>
+                  )}
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                   {messages.map((m) => {
@@ -105,13 +146,13 @@ export default function Chat() {
                     return (
                       <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                         <div
-                          className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
+                          className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm transition-colors ${
                             mine ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-900'
                           }`}
                         >
                           {!mine && m.sender_name && <p className="text-xs text-zinc-500 mb-0.5">{m.sender_name}</p>}
                           <p className="whitespace-pre-wrap">{m.body}</p>
-                          <p className={`text-[10px] mt-1 ${mine ? 'text-zinc-400' : 'text-zinc-400'}`}>
+                          <p className="text-[10px] mt-1 text-zinc-400">
                             {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>
@@ -128,8 +169,12 @@ export default function Chat() {
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                   />
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-700">
-                    Send
+                  <button
+                    type="submit"
+                    title="Send"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-700 transition-colors"
+                  >
+                    <Send size={14} /> Send
                   </button>
                 </form>
               </>

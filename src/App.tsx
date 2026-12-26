@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
+import { CallProvider } from './call';
 import AuthPage from './pages/AuthPage';
 import Home from './pages/Home';
 import NoteEditor from './pages/NoteEditor';
@@ -19,6 +20,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function App() {
   return (
     <AuthProvider>
+      <CallProvider>
       <div> <Toaster /></div>
       <BrowserRouter>
         <Routes>
@@ -33,6 +35,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </CallProvider>
     </AuthProvider>
   );
 }
