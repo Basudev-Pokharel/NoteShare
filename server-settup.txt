@@ -1,0 +1,6 @@
+sudo apt update && sudo apt install -y caddy
+
+echo 'basudevpokharel.duckdns.org {
+    reverse_proxy localhost:4000
+}' | sudo tee /etc/caddy/Caddyfile
+sudo systemctl reload caddy
