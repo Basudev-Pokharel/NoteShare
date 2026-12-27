@@ -11,10 +11,10 @@ async function userFromCookie(cookieHeader: string | undefined): Promise<AuthedU
   const token = parseCookie(cookieHeader)[SESSION_COOKIE];
   if (!token) return null;
   const rows = await sql<AuthedUser[]>`
-    SELECT u.id, u.email, u.display_name
-    FROM sessions s JOIN users u ON u.id = s.user_id
-    WHERE s.token = ${token} AND s.expires_at > now()
-  `;
+      SELECT u.id, u.email, u.display_name
+      FROM sessions s JOIN users u ON u.id = s.user_id
+      WHERE s.token = ${token} AND s.expires_at > now()
+    `;
   return rows[0] ?? null;
 }
 
@@ -49,10 +49,13 @@ export function initSocket(httpServer: HttpServer) {
     }
   });
 
+  // Runs when frontend client connects
   io.on('connection', (socket) => {
     const me = socket.data.user as AuthedUser;
+    // Adds a client to a room
     socket.join(`user:${me.id}`);
 
+    // listens for an event from client
     socket.on('conversation:join', async (conversationId: string, ack?: (r: { ok: boolean }) => void) => {
       if (typeof conversationId !== 'string' || !(await isParticipant(conversationId, me.id))) {
         ack?.({ ok: false });

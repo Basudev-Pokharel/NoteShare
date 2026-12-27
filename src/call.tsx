@@ -245,6 +245,31 @@ export function CallProvider({ children }: { children: ReactNode }) {
     };
   }, [user, resetCall]);
 
+  // Loop the right ringtone: incoming sound while a call rings in,
+  // ongoing (ringback) sound while our outgoing call is still ringing
+  useEffect(() => {
+    const incoming = new Audio('/incoming-call-sound.mp3');
+    const ongoing = new Audio('/ongoing-call-sound.mp3');
+    incoming.loop = true;
+    ongoing.loop = true;
+
+    const stopAll = () => {
+      incoming.pause();
+      ongoing.pause();
+      incoming.currentTime = 0;
+      ongoing.currentTime = 0;
+    };
+
+    if (call?.status === 'incoming') {
+      incoming.play().catch(() => {});
+    } else if (call?.status === 'outgoing') {
+      ongoing.play().catch(() => {});
+    } else {
+      stopAll();
+    }
+    return stopAll;
+  }, [call?.status]);
+
   // Warn before leaving mid-call
   useEffect(() => {
     if (!call || call.status !== 'active') return;
@@ -282,7 +307,7 @@ function IncomingCallDialog() {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) declineCall(); }}>
       <DialogBackdrop />
-      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-80 rounded-2xl bg-white p-6 shadow-xl">
+      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex flex-col items-center text-center gap-2">
           <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-pulse">
             <Video size={26} />
@@ -346,29 +371,29 @@ function CallOverlay() {
           autoPlay
           playsInline
           muted
-          className="absolute bottom-24 right-4 w-40 h-28 rounded-xl object-cover border-2 border-white/20 shadow-lg"
+          className="absolute bottom-28 right-3 sm:bottom-24 sm:right-4 w-28 h-20 sm:w-40 sm:h-28 rounded-xl object-cover border-2 border-white/20 shadow-lg"
         />
       )}
 
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3">
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 px-4">
         <button
           onClick={toggleAudio}
           title={audioMuted ? 'Unmute' : 'Mute'}
-          className="w-12 h-12 rounded-full bg-zinc-800 text-white flex items-center justify-center hover:bg-zinc-700 transition-colors"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800 text-white flex items-center justify-center hover:bg-zinc-700 transition-colors"
         >
           {audioMuted ? <MicOff size={20} /> : <Mic size={20} />}
         </button>
         <button
           onClick={toggleVideo}
           title={videoOff ? 'Camera on' : 'Camera off'}
-          className="w-12 h-12 rounded-full bg-zinc-800 text-white flex items-center justify-center hover:bg-zinc-700 transition-colors"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800 text-white flex items-center justify-center hover:bg-zinc-700 transition-colors"
         >
           {videoOff ? <VideoOff size={20} /> : <Video size={20} />}
         </button>
         <button
           onClick={endCall}
           title="End call"
-          className="w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-500 transition-colors"
+          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-500 transition-colors"
         >
           <PhoneOff size={22} />
         </button>

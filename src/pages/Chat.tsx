@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { ArrowLeft, Send, Video } from 'lucide-react';
+import { Input } from '@ui-sdk/react/input';
+import { Button } from '@ui-sdk/react/button';
 import { api } from '../api';
 import type { Conversation, Message } from '../types';
 import { useAuth } from '../auth';
 import { useCall } from '../call';
 import { getSocket } from '../socket';
+import Header from '../components/Header/Header';
 
 export default function Chat() {
   const { conversationId } = useParams<{ conversationId: string }>();
@@ -19,7 +22,7 @@ export default function Chat() {
   const navigate = useNavigate();
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const loadConversations = () => api.conversations().then(setConversations).catch(() => {});
+  const loadConversations = () => api.conversations().then(setConversations).catch(() => { });
 
   useEffect(() => {
     loadConversations();
@@ -84,18 +87,11 @@ export default function Chat() {
   return (
     <div className="min-h-screen bg-zinc-50">
       <title>Messages</title>
-      <nav className="bg-white border-b border-zinc-200">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="font-semibold text-zinc-900">NoteShare</Link>
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 transition-colors">
-            <ArrowLeft size={16} /> Notes
-          </Link>
-        </div>
-      </nav>
+      <Header />
       <main className="max-w-4xl mx-auto px-4 py-6">
         <h1 className="text-xl font-semibold text-zinc-900 mb-4">Messages</h1>
         <div className="grid gap-4 md:grid-cols-[280px_1fr]">
-          <aside className="bg-white rounded-xl border border-zinc-200 overflow-hidden self-start">
+          <aside className={`bg-white rounded-xl border border-zinc-200 overflow-hidden self-start ${conversationId ? 'hidden md:block' : ''}`}>
             {conversations.length === 0 ? (
               <p className="p-4 text-sm text-zinc-500">No conversations yet. Message someone from a public note.</p>
             ) : (
@@ -125,30 +121,38 @@ export default function Chat() {
               <p className="p-6 text-sm text-zinc-500">Select a conversation, or open a public note and click “Message”.</p>
             ) : (
               <>
-                <div className="border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-zinc-900">{active?.other_name ?? 'Conversation'}</p>
-                    {inCallWithPeer && <p className="text-xs text-emerald-600">In call</p>}
+                <div className="border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <button
+                      onClick={() => navigate('/chat')}
+                      title="Back to conversations"
+                      className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 hover:bg-zinc-100 transition-colors"
+                    >
+                      <ArrowLeft size={16} />
+                    </button>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-zinc-900 truncate">{active?.other_name ?? 'Conversation'}</p>
+                      {inCallWithPeer && <p className="text-xs text-emerald-600">In call</p>}
+                    </div>
                   </div>
                   {active && !inCallWithPeer && (
-                    <button
+                    <Button
                       onClick={() => startCall(conversationId, active.other_id, active.other_name)}
                       title="Start video call"
-                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
+                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-400 transition-colors shrink-0"
                     >
-                      <Video size={14} /> Call
-                    </button>
+                      <Video size={14} /> <span className="hidden sm:inline">Call</span>
+                    </Button>
                   )}
                 </div>
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                <div className="flex-1 min-h-0 max-h-[80vh] overflow-y-scroll p-4 space-y-3 border-5 border-red-500">
                   {messages.map((m) => {
                     const mine = m.sender_id === user?.id;
                     return (
                       <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                         <div
-                          className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm transition-colors ${
-                            mine ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-900'
-                          }`}
+                          className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm transition-colors ${mine ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-900'
+                            }`}
                         >
                           {!mine && m.sender_name && <p className="text-xs text-zinc-500 mb-0.5">{m.sender_name}</p>}
                           <p className="whitespace-pre-wrap">{m.body}</p>
@@ -163,19 +167,20 @@ export default function Chat() {
                 </div>
                 {error && <p className="px-4 text-sm text-red-600">{error}</p>}
                 <form onSubmit={send} className="border-t border-zinc-200 p-3 flex gap-2">
-                  <input
+                  <Input
                     className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400"
                     placeholder="Type a message…"
+                    aria-label="Message"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                   />
-                  <button
+                  <Button
                     type="submit"
                     title="Send"
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-700 transition-colors"
                   >
-                    <Send size={14} /> Send
-                  </button>
+                    <Send size={14} /> <span className="hidden sm:inline">Send</span>
+                  </Button>
                 </form>
               </>
             )}

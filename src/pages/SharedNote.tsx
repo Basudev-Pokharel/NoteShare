@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../api';
 import type { Note } from '../types';
+import Header from '../components/Header/Header';
 
 // Public page for link-shared notes — works without login
 export default function SharedNote() {
@@ -29,17 +30,13 @@ export default function SharedNote() {
   return (
     <div className="min-h-screen bg-zinc-50">
       <title>{note.title ?? 'Untitled'}</title>
-      <nav className="bg-white border-b border-zinc-200">
-        <div className="max-w-3xl mx-auto px-4 py-3">
-          <Link to="/" className="font-semibold text-zinc-900">NoteShare</Link>
-        </div>
-      </nav>
+      <Header />
       <main className="max-w-3xl mx-auto px-4 py-6">
         <article className="bg-white rounded-xl border border-zinc-200 p-6">
           <p className="text-xs text-amber-700 bg-amber-50 inline-block px-2 py-0.5 rounded-full mb-3">Shared via link</p>
-          <h1 className="text-2xl font-semibold text-zinc-900 mb-2">{note.title || 'Untitled'}</h1>
+          <h1 className="text-2xl font-semibold text-zinc-900 mb-2 break-words">{note.title || 'Untitled'}</h1>
           <p className="text-sm text-zinc-500 mb-4">by {note.owner_name ?? 'Anonymous'}</p>
-          <div className="text-zinc-800 whitespace-pre-wrap leading-relaxed">{note.body}</div>
+          <div className="text-zinc-800 whitespace-pre-wrap leading-relaxed break-words">{note.body}</div>
         </article>
         <p className="mt-4 text-sm text-zinc-500">
           <Link to="/login" className="underline">Sign in</Link> to NoteShare to create and share your own notes.
