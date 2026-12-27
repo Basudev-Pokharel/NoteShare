@@ -6,7 +6,7 @@
     },
     {
       "source": "/socket.io/",
-      "destination": "https://yourname.duckdns.org/socket.io/"
+      "destination": "https://basudevpokharel.duckdns.org/socket.io/"
     },
     {
       "source": "/(.*)",
