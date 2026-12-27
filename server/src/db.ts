@@ -1,15 +1,21 @@
 import postgres from 'postgres';
 import 'dotenv/config';
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL is not set');
+const url = process.env.DATABASE_URL;
+const hasParts = Boolean(process.env.DB_HOST && process.env.DB_DATABASE);
+
+if (!url && !hasParts) {
+  throw new Error('Set DATABASE_URL, or DB_HOST + DB_DATABASE (+ DB_PORT, DB_USERNAME, DB_PASSWORD)');
 }
 
-export const sql = postgres(process.env.DATABASE_URL, {
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT ? Number(process.env.DB_PORT) : undefined,
-  username: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  max: 10,
-});
+// DATABASE_URL wins (Neon, Supabase, etc.); otherwise build from DB_* parts (local Postgres)
+export const sql = url
+  ? postgres(url, { max: 10 })
+  : postgres({
+      host: process.env.DB_HOST,
+      port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 5432,
+      database: process.env.DB_DATABASE,
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      max: 10,
+    });

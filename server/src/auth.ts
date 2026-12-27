@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { sql } from './db.js';
+import { isProduction } from './config.js';
 
 export interface AuthedUser {
   id: string;
@@ -21,7 +22,7 @@ export function setSessionCookie(res: Response, token: string) {
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isProduction,
     maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
     path: '/',
   });

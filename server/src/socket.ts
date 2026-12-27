@@ -2,6 +2,7 @@ import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
 import { parse as parseCookie } from 'cookie';
 import { sql } from './db.js';
+import { corsOptions } from './config.js';
 import type { AuthedUser } from './auth.js';
 
 const SESSION_COOKIE = 'session';
@@ -35,7 +36,7 @@ async function conversationUsers(conversationId: string): Promise<string[]> {
 
 export function initSocket(httpServer: HttpServer) {
   const io = new Server(httpServer, {
-    cors: { origin: true, credentials: true },
+    cors: corsOptions,
   });
 
   io.use(async (socket, next) => {

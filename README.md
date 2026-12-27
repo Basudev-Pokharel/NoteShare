@@ -56,16 +56,14 @@ Copy-Paste/
 
 ## Getting started
 
-### 1. Database (Neon)
+### 1. Database
 
-1. Create a free project at [neon.tech](https://neon.tech)
-2. Copy the connection string and put it in `server/.env`:
+Pick one in `server/.env` (see `server/.env.example` for all options):
 
-```bash
-cd server
-cp .env.example .env
-# edit .env: DATABASE_URL=postgresql://...
-```
+- **Neon / hosted Postgres** — set `DATABASE_URL=postgresql://...` (create a free project at [neon.tech](https://neon.tech))
+- **Local Postgres** — set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` instead
+
+Also set `APP_ENV` (`local` or `production`), `APP_URL`, and `APP_FRONTEND_URL` — in production the API only accepts requests/cookies from the listed frontend origins.
 
 ### 2. Run the backend
 
