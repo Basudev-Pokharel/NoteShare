@@ -145,7 +145,7 @@ export default function Chat() {
                     </Button>
                   )}
                 </div>
-                <div className="flex-1 min-h-0 max-h-[80vh] overflow-y-scroll p-4 space-y-3 border-5 border-red-500">
+                <div className="flex-1 min-h-0 max-h-[80vh] overflow-y-scroll p-4 space-y-3">
                   {messages.map((m) => {
                     const mine = m.sender_id === user?.id;
                     return (
