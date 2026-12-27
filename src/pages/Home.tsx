@@ -131,13 +131,13 @@ export default function Home() {
               <TabsList aria-label="Notes view" className="flex gap-1 bg-zinc-200/60 rounded-lg p-1">
                 <TabsTab
                   value="mine"
-                  className="px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 transition-colors data-[selected]:bg-white data-[selected]:text-zinc-900 data-[selected]:shadow-sm"
+                  className="px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 transition-colors data-selected:bg-white data-selected:text-zinc-900 data-selected:shadow-sm"
                 >
                   My Notes
                 </TabsTab>
                 <TabsTab
                   value="feed"
-                  className="px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 transition-colors data-[selected]:bg-white data-[selected]:text-zinc-900 data-[selected]:shadow-sm"
+                  className="px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 transition-colors data-selected:bg-white data-selected:text-zinc-900 data-selected:shadow-sm"
                 >
                   Public Feed
                 </TabsTab>

@@ -61,8 +61,8 @@ export default function NoteView() {
             <VisibilityBadge visibility={note.visibility} />
             {note.owner_name && <span className="text-sm text-zinc-500">by {note.owner_name}</span>}
           </div>
-          <h1 className="text-2xl font-semibold text-zinc-900 mb-4 break-words">{note.title || 'Untitled'}</h1>
-          <div className="text-zinc-800 whitespace-pre-wrap leading-relaxed break-words">{note.body}</div>
+          <h1 className="text-2xl font-semibold text-zinc-900 mb-4 wrap-break-word">{note.title || 'Untitled'}</h1>
+          <div className="text-zinc-800 whitespace-pre-wrap leading-relaxed wrap-break-word">{note.body}</div>
         </article>
         <div className="flex flex-wrap gap-2 mt-4">
           {isOwner && note.visibility === 'link' && note.share_token && (

@@ -68,13 +68,13 @@ export default function AuthPage() {
             <SegmentedControlIndicator className="bg-white rounded-md shadow-sm" />
             <SegmentedControlItem
               value="login"
-              className="flex-1 px-3 py-1.5 text-sm font-medium text-zinc-600 data-[checked]:text-zinc-900 transition-colors"
+              className="flex-1 px-3 py-1.5 text-sm font-medium text-zinc-600 data-checked:text-zinc-900 transition-colors"
             >
               Sign in
             </SegmentedControlItem>
             <SegmentedControlItem
               value="signup"
-              className="flex-1 px-3 py-1.5 text-sm font-medium text-zinc-600 data-[checked]:text-zinc-900 transition-colors"
+              className="flex-1 px-3 py-1.5 text-sm font-medium text-zinc-600 data-checked:text-zinc-900 transition-colors"
             >
               Sign up
             </SegmentedControlItem>
