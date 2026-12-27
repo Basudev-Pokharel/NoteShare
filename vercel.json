@@ -1,6 +1,16 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://basudevpokharel.duckdns.org/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://basudevpokharel.duckdns.org/api/:path*"
+    },
+    {
+      "source": "/socket.io/",
+      "destination": "https://yourname.duckdns.org/socket.io/"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
