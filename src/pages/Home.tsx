@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Globe, Link2, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Copy, Globe, Link2, Lock, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../components/ui/alert-dialog';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -29,6 +29,13 @@ export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<Note | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
 
   useEffect(() => {
     setLoading(true);
@@ -50,6 +57,16 @@ export default function Home() {
     setDeleting(null);
   };
 
+  const q = query.trim().toLowerCase();
+  const filteredNotes = q
+    ? notes.filter(
+        (n) =>
+          n.title.toLowerCase().includes(q) ||
+          n.body.toLowerCase().includes(q) ||
+          (n.owner_name ?? '').toLowerCase().includes(q)
+      )
+    : notes;
+
   const noteList = (
     <>
       {loading ? (
@@ -58,9 +75,11 @@ export default function Home() {
         <p className="text-zinc-500 text-sm">
           {tab === 'mine' ? 'No notes yet — create your first one.' : 'No public notes yet.'}
         </p>
+      ) : filteredNotes.length === 0 ? (
+        <p className="text-zinc-500 text-sm">No notes match “{query}”.</p>
       ) : (
         <ul className="space-y-3">
-          {notes.map((note) => (
+          {filteredNotes.map((note) => (
             <li
               key={note.id}
               className="bg-white rounded-xl border border-zinc-200 p-4 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
@@ -125,6 +144,54 @@ export default function Home() {
                 <TabsTrigger value="mine">My Notes</TabsTrigger>
                 <TabsTrigger value="feed">Public Feed</TabsTrigger>
               </TabsList>
+              <div
+                className={`flex items-center h-10 overflow-hidden rounded-lg border border-zinc-300 bg-white transition-all duration-300 ease-out ${
+                  searchOpen ? 'w-56' : 'w-10'
+                }`}
+              >
+                <button
+                  onClick={() => setSearchOpen(true)}
+                  title="Search notes"
+                  aria-label="Search notes"
+                  className="w-10 h-10 flex items-center justify-center text-zinc-500 hover:text-zinc-900 shrink-0 transition-colors"
+                >
+                  <Search size={16} />
+                </button>
+                <div
+                  className={`flex items-center flex-1 min-w-0 transition-opacity duration-300 ${
+                    searchOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  }`}
+                >
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setQuery('');
+                        setSearchOpen(false);
+                      }
+                    }}
+                    placeholder="Search notes…"
+                    aria-label="Search notes"
+                    tabIndex={searchOpen ? 0 : -1}
+                    className="w-full bg-transparent px-1 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+                  />
+                  <button
+                    onClick={() => {
+                      setQuery('');
+                      setSearchOpen(false);
+                    }}
+                    title="Close search"
+                    aria-label="Close search"
+                    tabIndex={searchOpen ? 0 : -1}
+                    className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-zinc-700 shrink-0 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
               <Link
                 to="/notes/new"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-700 transition-colors"
