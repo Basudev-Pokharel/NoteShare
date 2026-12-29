@@ -8,6 +8,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      EC2_SSH_PORT: ${{ secrets.EC2_SSH_PORT || '22' }}
 
     steps:
       - name: Checkout
@@ -41,11 +43,13 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -p "$EC2_SSH_PORT" \
+            -o StrictHostKeyChecking=accept-new \
+            "ubuntu@${{ secrets.EC2_HOST }}" 'echo ok'
 
       - name: Ensure remote rsync is installed
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+          ssh -i ~/.ssh/id_ed25519 -p "$EC2_SSH_PORT" -o StrictHostKeyChecking=yes \
             "ubuntu@${{ secrets.EC2_HOST }}" '
               command -v rsync >/dev/null || {
                 sudo apt-get update
@@ -57,7 +61,7 @@ jobs:
         run: |
           rsync -az --delete \
             --rsync-path="sudo rsync" \
-            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            -e "ssh -i ~/.ssh/id_ed25519 -p $EC2_SSH_PORT -o StrictHostKeyChecking=yes" \
             dist/ "ubuntu@${{ secrets.EC2_HOST }}:/var/www/noteshare/"
 
       - name: Upload backend code
@@ -65,12 +69,12 @@ jobs:
           rsync -az --delete \
             --exclude .env \
             --exclude node_modules \
-            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            -e "ssh -i ~/.ssh/id_ed25519 -p $EC2_SSH_PORT -o StrictHostKeyChecking=yes" \
             server/ "ubuntu@${{ secrets.EC2_HOST }}:/home/ubuntu/NoteShare/server/"
 
       - name: Install backend production deps and restart PM2
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+          ssh -i ~/.ssh/id_ed25519 -p "$EC2_SSH_PORT" -o StrictHostKeyChecking=yes \
             "ubuntu@${{ secrets.EC2_HOST }}" '
               set -e
               cd /home/ubuntu/NoteShare/server
