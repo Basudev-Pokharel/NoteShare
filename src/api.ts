@@ -44,4 +44,7 @@ export const api = {
     request<Message[]>(`/api/messages/conversations/${conversationId}/messages`),
   sendMessage: (conversationId: string, body: string) =>
     request<Message>(`/api/messages/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
+
+  // calls
+  iceServers: () => request<RTCConfiguration>('/api/calls/ice-servers'),
 };

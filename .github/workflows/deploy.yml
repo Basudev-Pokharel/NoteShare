@@ -1,0 +1,86 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Typecheck backend
+        working-directory: server
+        run: npx tsc --noEmit
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Ensure remote rsync is installed
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+            "ubuntu@${{ secrets.EC2_HOST }}" '
+              command -v rsync >/dev/null || {
+                sudo apt-get update
+                sudo apt-get install -y rsync
+              }
+            '
+
+      - name: Upload frontend build
+        run: |
+          rsync -az --delete \
+            --rsync-path="sudo rsync" \
+            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            dist/ "ubuntu@${{ secrets.EC2_HOST }}:/var/www/noteshare/"
+
+      - name: Upload backend code
+        run: |
+          rsync -az --delete \
+            --exclude .env \
+            --exclude node_modules \
+            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            server/ "ubuntu@${{ secrets.EC2_HOST }}:/home/ubuntu/NoteShare/server/"
+
+      - name: Install backend production deps and restart PM2
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+            "ubuntu@${{ secrets.EC2_HOST }}" '
+              set -e
+              cd /home/ubuntu/NoteShare/server
+              npm ci --omit=dev
+              if pm2 describe noteshare >/dev/null 2>&1; then
+                pm2 restart noteshare
+              else
+                NODE_ENV=production pm2 start "npx tsx src/index.ts" --name noteshare
+              fi
+              pm2 save
+              sleep 2
+              curl -fsS http://localhost:4000/api/health >/dev/null
+            '

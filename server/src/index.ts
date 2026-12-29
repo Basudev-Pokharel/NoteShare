@@ -6,6 +6,7 @@ import { corsOptions } from './config.js';
 import { authRouter } from './routes/auth.js';
 import { notesRouter } from './routes/notes.js';
 import { messagesRouter } from './routes/messages.js';
+import { callsRouter } from './routes/calls.js';
 import { initSocket } from './socket.js';
 
 const app = express();
@@ -20,6 +21,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
 app.use('/api/notes', notesRouter);
 app.use('/api/messages', messagesRouter);
+app.use('/api/calls', callsRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);

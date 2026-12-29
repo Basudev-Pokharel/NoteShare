@@ -18,6 +18,7 @@ import {
 import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff } from 'lucide-react';
 import { getSocket } from './socket';
 import { useAuth } from './auth';
+import { api } from './api';
 
 export type CallStatus = 'outgoing' | 'incoming' | 'active';
 
@@ -44,9 +45,14 @@ interface CallContextValue {
 
 const CallContext = createContext<CallContextValue | null>(null);
 
-const RTC_CONFIG: RTCConfiguration = {
+const FALLBACK_RTC_CONFIG: RTCConfiguration = {
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
 };
+
+async function loadRtcConfig(): Promise<RTCConfiguration> {
+  const config = await api.iceServers().catch(() => null);
+  return config?.iceServers?.length ? config : FALLBACK_RTC_CONFIG;
+}
 
 export function CallProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -74,8 +80,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
     setVideoOff(false);
   }, []);
 
-  const createPeer = useCallback((peerId: string) => {
-    const pc = new RTCPeerConnection(RTC_CONFIG);
+  const createPeer = useCallback(async (peerId: string) => {
+    const pc = new RTCPeerConnection(await loadRtcConfig());
     pcRef.current = pc;
 
     localStreamRef.current?.getTracks().forEach((t) => pc.addTrack(t, localStreamRef.current!));
@@ -103,7 +109,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         localStreamRef.current = stream;
         setLocalStream(stream);
-        const pc = createPeer(peerId);
+        const pc = await createPeer(peerId);
         await pc.setLocalDescription(); // gathers initial candidates via onicecandidate
         setCall({ status: 'outgoing', peerId, peerName, conversationId });
         getSocket().emit('call:invite', { toUserId: peerId, conversationId });
@@ -122,7 +128,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       localStreamRef.current = stream;
       setLocalStream(stream);
-      createPeer(current.peerId);
+      await createPeer(current.peerId);
       getSocket().emit('call:accept', { toUserId: current.peerId, conversationId: current.conversationId });
       setCall({ ...current, status: 'active' });
     } catch {
