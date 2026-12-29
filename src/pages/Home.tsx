@@ -1,16 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Globe, Link2, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
-import {
-  AlertDialog,
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from '@ui-sdk/react/alert-dialog';
-import { Button } from '@ui-sdk/react/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../components/ui/alert-dialog';
+import { Button } from '../components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { api } from '../api';
 import type { Note, Visibility } from '../types';
 import Header from '../components/Header/Header';
@@ -128,19 +121,9 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <Tabs value={tab} onValueChange={(v) => setTab(v as 'mine' | 'feed')} className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <TabsList aria-label="Notes view" className="flex gap-1 bg-zinc-200/60 rounded-lg p-1">
-                <TabsTab
-                  value="mine"
-                  className="px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 transition-colors data-selected:bg-white data-selected:text-zinc-900 data-selected:shadow-sm"
-                >
-                  My Notes
-                </TabsTab>
-                <TabsTab
-                  value="feed"
-                  className="px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 transition-colors data-selected:bg-white data-selected:text-zinc-900 data-selected:shadow-sm"
-                >
-                  Public Feed
-                </TabsTab>
+              <TabsList aria-label="Notes view">
+                <TabsTrigger value="mine">My Notes</TabsTrigger>
+                <TabsTrigger value="feed">Public Feed</TabsTrigger>
               </TabsList>
               <Link
                 to="/notes/new"
@@ -149,31 +132,26 @@ export default function Home() {
                 <Plus size={15} /> New note
               </Link>
             </div>
-            <TabsPanel value="mine" className="mt-4">{tab === 'mine' && noteList}</TabsPanel>
-            <TabsPanel value="feed" className="mt-4">{tab === 'feed' && noteList}</TabsPanel>
+            <TabsContent value="mine" className="mt-4">{tab === 'mine' && noteList}</TabsContent>
+            <TabsContent value="feed" className="mt-4">{tab === 'feed' && noteList}</TabsContent>
           </Tabs>
         </div>
       </main>
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => { if (!open) setDeleting(null); }}>
-        <AlertDialogBackdrop />
-        <AlertDialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 shadow-xl">
-          <AlertDialogTitle className="text-lg font-semibold text-zinc-900">Delete note?</AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-zinc-500 mt-1">
-            “{deleting?.title || 'Untitled'}” will be permanently deleted. This can't be undone.
-          </AlertDialogDescription>
-          <div className="flex justify-end gap-2 mt-5">
-            <AlertDialogClose className="px-4 py-2 text-sm text-zinc-600 hover:text-zinc-900 transition-colors">
-              Cancel
-            </AlertDialogClose>
-            <AlertDialogClose
-              value="confirm"
-              onClick={confirmDelete}
-              className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-500 transition-colors"
-            >
+        <AlertDialogContent className="w-80 max-w-[calc(100vw-2rem)]">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete note?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{deleting?.title || 'Untitled'}” will be permanently deleted. This can't be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-600 text-white hover:bg-red-500">
               Delete
-            </AlertDialogClose>
-          </div>
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

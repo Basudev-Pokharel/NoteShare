@@ -10,12 +10,11 @@ import {
 import { toast } from 'react-hot-toast';
 import {
   Dialog,
-  DialogBackdrop,
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from '@ui-sdk/react/dialog';
-import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff } from 'lucide-react';
+} from './components/ui/dialog';
+import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff, SwitchCamera } from 'lucide-react';
 import { getSocket } from './socket';
 import { useAuth } from './auth';
 import { api } from './api';
@@ -41,6 +40,7 @@ interface CallContextValue {
   endCall: () => void;
   toggleAudio: () => void;
   toggleVideo: () => void;
+  switchCamera: () => Promise<void>;
 }
 
 const CallContext = createContext<CallContextValue | null>(null);
@@ -166,6 +166,69 @@ export function CallProvider({ children }: { children: ReactNode }) {
     if (track) {
       track.enabled = !track.enabled;
       setVideoOff(!track.enabled);
+    }
+  }, []);
+
+  const switchCamera = useCallback(async () => {
+    const pc = pcRef.current;
+    const currentStream = localStreamRef.current;
+    const oldTrack = currentStream?.getVideoTracks()[0];
+    if (!pc || !currentStream || !oldTrack) return;
+
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cameras = devices.filter((d) => d.kind === 'videoinput');
+    if (cameras.length < 2) {
+      toast('No other camera available');
+      return;
+    }
+
+    const currentDeviceId = oldTrack.getSettings().deviceId;
+    const currentIndex = cameras.findIndex((d) => d.deviceId === currentDeviceId);
+    const nextIndex = currentIndex === -1 ? 1 : (currentIndex + 1) % cameras.length;
+    const nextCamera = cameras[nextIndex];
+    if (!nextCamera || nextCamera.deviceId === currentDeviceId) return;
+
+    let newStream: MediaStream;
+    try {
+      newStream = await navigator.mediaDevices.getUserMedia({
+        video: { deviceId: { exact: nextCamera.deviceId } },
+        audio: false,
+      });
+    } catch {
+      try {
+        newStream = await navigator.mediaDevices.getUserMedia({
+          video: { deviceId: { ideal: nextCamera.deviceId } },
+          audio: false,
+        });
+      } catch {
+        toast.error('Could not access camera');
+        return;
+      }
+    }
+
+    const newTrack = newStream.getVideoTracks()[0];
+    if (!newTrack) {
+      newStream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    newTrack.enabled = oldTrack.enabled;
+    newStream.getTracks().filter((t) => t !== newTrack).forEach((t) => t.stop());
+
+    const sender = pc.getSenders().find((s) => s.track?.kind === 'video');
+    if (!sender) {
+      newTrack.stop();
+      return;
+    }
+
+    try {
+      await sender.replaceTrack(newTrack);
+      const nextStream = new MediaStream([...currentStream.getAudioTracks(), newTrack]);
+      localStreamRef.current = nextStream;
+      setLocalStream(nextStream);
+      oldTrack.stop();
+    } catch {
+      newTrack.stop();
+      toast.error('Could not switch camera');
     }
   }, []);
 
@@ -296,6 +359,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     endCall,
     toggleAudio,
     toggleVideo,
+    switchCamera,
   };
 
   return (
@@ -312,8 +376,7 @@ function IncomingCallDialog() {
   const open = call?.status === 'incoming';
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) declineCall(); }}>
-      <DialogBackdrop />
-      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 shadow-xl">
+      <DialogContent className="w-80 max-w-[calc(100vw-2rem)]">
         <div className="flex flex-col items-center text-center gap-2">
           <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-pulse">
             <Video size={26} />
@@ -343,7 +406,7 @@ function IncomingCallDialog() {
 }
 
 function CallOverlay() {
-  const { call, localStream, remoteStream, audioMuted, videoOff, endCall, toggleAudio, toggleVideo } = useCall();
+  const { call, localStream, remoteStream, audioMuted, videoOff, endCall, toggleAudio, toggleVideo, switchCamera } = useCall();
   const localRef = useRef<HTMLVideoElement>(null);
   const remoteRef = useRef<HTMLVideoElement>(null);
 
@@ -395,6 +458,13 @@ function CallOverlay() {
           className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800 text-white flex items-center justify-center hover:bg-zinc-700 transition-colors"
         >
           {videoOff ? <VideoOff size={20} /> : <Video size={20} />}
+        </button>
+        <button
+          onClick={() => void switchCamera()}
+          title="Switch camera"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800 text-white flex items-center justify-center hover:bg-zinc-700 transition-colors"
+        >
+          <SwitchCamera size={20} />
         </button>
         <button
           onClick={endCall}

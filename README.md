@@ -12,13 +12,13 @@ A simple social note-sharing app. Create notes, share them publicly or via priva
 - **Public feed** — browse notes other users chose to share publicly
 - **Messaging** — 1:1 chat with any user, started from their public note; real-time via socket.io
 - **Video calls** — WebRTC peer-to-peer calls with ringing sounds, mute, and camera toggle; socket.io handles only the signaling
-- **Responsive UI** — works on mobile and desktop, built with Tailwind CSS and [ui-sdk](https://ui-sdk.dev) components
+- **Responsive UI** — works on mobile and desktop, built with Tailwind CSS and shadcn-style components
 
 ## Tech stack
 
 | Layer    | Tech |
 |----------|------|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, react-router, ui-sdk, lucide-react, react-hot-toast |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, react-router, Radix UI + local shadcn-style components, lucide-react, react-hot-toast |
 | Backend  | Node.js, Express, socket.io |
 | Database | Neon (serverless Postgres) via `postgres` driver |
 | Realtime | socket.io (chat + call signaling), WebRTC (video/audio media) |

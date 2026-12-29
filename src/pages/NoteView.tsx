@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { ArrowLeft, Copy, MessageCircle, Pencil } from 'lucide-react';
-import { Button } from '@ui-sdk/react/button';
+import { Button } from '../components/ui/button';
 import { api } from '../api';
 import type { Note } from '../types';
 import { VisibilityBadge } from './Home';

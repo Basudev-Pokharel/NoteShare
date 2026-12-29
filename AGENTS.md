@@ -1,13 +1,11 @@
 # Project notes
 
-## ui-sdk
+## UI components
 
-This project uses `@ui-sdk/react` + `@ui-sdk/core`.
+This project uses local shadcn-style components in `src/components/ui/` (built on Radix UI primitives + Tailwind). The old `@ui-sdk/*` packages were removed — do not reintroduce them.
 
-- Before using ui-sdk, follow the `ui-sdk` skill if it's installed (`.agents/skills/ui-sdk/SKILL.md`), and read `node_modules/@ui-sdk/react/docs/llms.txt`.
-- To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
-- Import each component from its own entry (e.g. `@ui-sdk/react/dialog`), never from a package root.
-- `@ui-sdk/core/layer.css` must stay the first import in `src/index.css`.
+- Add new components to `src/components/ui/` following the existing files' conventions (forwardRef + `cn` from `src/lib/utils.ts`).
+- Styling uses Tailwind utility classes; there is no global UI theme CSS beyond `@import "tailwindcss"` in `src/index.css`.
 
 ## Dev servers
 

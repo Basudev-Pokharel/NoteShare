@@ -1,21 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from '@ui-sdk/react/segmented-control';
-import { Field, FieldLabel } from '@ui-sdk/react/field';
-import { Input } from '@ui-sdk/react/input';
-import {
-  PasswordInput,
-  PasswordInputControl,
-  PasswordInputToggle,
-} from '@ui-sdk/react/password-input';
-import { Button } from '@ui-sdk/react/button';
-import { NotebookPen } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { PasswordInput } from '../components/ui/password-input';
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { CheckIcon, NotebookPen, XIcon } from 'lucide-react';
 import { useAuth } from '../auth';
 import Header from '../components/Header/Header';
+
+const passwordRules = [
+  { label: 'At least 8 characters', test: (password: string) => password.length >= 8 },
+  { label: 'A number', test: (password: string) => /\d/.test(password) },
+];
 
 export default function AuthPage() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -35,6 +32,10 @@ export default function AuthPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    if (mode === 'signup' && !passwordRules.every((rule) => rule.test(password))) {
+      setError('Password must be at least 8 characters and include a number');
+      return;
+    }
     setBusy(true);
     try {
       if (mode === 'login') await login(email, password);
@@ -59,65 +60,66 @@ export default function AuthPage() {
           <p className="text-sm text-zinc-500 mb-6">
             {mode === 'login' ? 'Sign in to your account' : 'Create your account'}
           </p>
-          <SegmentedControl
-            aria-label="Authentication mode"
+          <Tabs
             value={mode}
             onValueChange={(v) => { setMode(v as 'login' | 'signup'); setError(''); }}
-            className="flex bg-zinc-200/60 rounded-lg p-1 mb-6"
+            className="mb-6"
           >
-            <SegmentedControlIndicator className="bg-white rounded-md shadow-sm" />
-            <SegmentedControlItem
-              value="login"
-              className="flex-1 px-3 py-1.5 text-sm font-medium text-zinc-600 data-checked:text-zinc-900 transition-colors"
-            >
-              Sign in
-            </SegmentedControlItem>
-            <SegmentedControlItem
-              value="signup"
-              className="flex-1 px-3 py-1.5 text-sm font-medium text-zinc-600 data-checked:text-zinc-900 transition-colors"
-            >
-              Sign up
-            </SegmentedControlItem>
-          </SegmentedControl>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Sign in</TabsTrigger>
+              <TabsTrigger value="signup">Sign up</TabsTrigger>
+            </TabsList>
+          </Tabs>
           <form onSubmit={submit} className="space-y-4">
             {mode === 'signup' && (
-              <Field>
-                <FieldLabel className="text-sm font-medium text-zinc-700">Display name</FieldLabel>
+              <div className="space-y-2">
+                <Label>Display name</Label>
                 <Input
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400"
                   placeholder="What should we call you?"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                 />
-              </Field>
+              </div>
             )}
-            <Field>
-              <FieldLabel className="text-sm font-medium text-zinc-700">Email</FieldLabel>
+            <div className="space-y-2">
+              <Label>Email</Label>
               <Input
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400"
                 type="email"
                 placeholder="you@example.com"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-            </Field>
-            <Field>
-              <FieldLabel className="text-sm font-medium text-zinc-700">Password</FieldLabel>
+            </div>
+            <div className="space-y-2">
+              <Label>Password</Label>
               <PasswordInput
-                className="relative"
+                name="password"
                 value={password}
-                onValueChange={setPassword}
+                onChange={(e) => setPassword(e.target.value)}
                 required
-              >
-                <PasswordInputControl
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400"
-                  placeholder="Min 8 characters"
-                  minLength={8}
-                />
-                <PasswordInputToggle className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-zinc-500 hover:text-zinc-800 px-2 py-1" />
-              </PasswordInput>
-            </Field>
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                placeholder={mode === 'signup' ? 'Min 8 characters, include a number' : 'Your password'}
+                minLength={mode === 'signup' ? 8 : undefined}
+              />
+              {mode === 'signup' && (
+                <ul className="space-y-1" aria-label="Password requirements">
+                  {passwordRules.map((rule) => {
+                    const passed = rule.test(password);
+                    return (
+                      <li
+                        key={rule.label}
+                        className={`flex items-center gap-1.5 text-xs ${passed ? 'text-emerald-600' : 'text-zinc-500'}`}
+                      >
+                        {passed ? <CheckIcon size={12} aria-hidden="true" /> : <XIcon size={12} aria-hidden="true" />}
+                        {rule.label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <Button
               type="submit"

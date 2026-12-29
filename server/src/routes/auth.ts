@@ -13,8 +13,8 @@ authRouter.post('/signup', async (req, res) => {
     res.status(400).json({ error: 'Valid email is required' });
     return;
   }
-  if (typeof password !== 'string' || password.length < 8) {
-    res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (typeof password !== 'string' || password.length < 8 || !/\d/.test(password)) {
+    res.status(400).json({ error: 'Password must be at least 8 characters and include a number' });
     return;
   }
   const name = typeof displayName === 'string' && displayName.trim()

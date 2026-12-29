@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Globe, Link2, Lock } from 'lucide-react';
-import { Field, FieldLabel } from '@ui-sdk/react/field';
-import { Input } from '@ui-sdk/react/input';
-import { Textarea } from '@ui-sdk/react/textarea';
-import { Button } from '@ui-sdk/react/button';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
 import { api } from '../api';
 import type { Visibility } from '../types';
 import Header from '../components/Header/Header';
@@ -55,24 +55,23 @@ export default function NoteEditor() {
       <main className="max-w-3xl mx-auto px-4 py-6">
         <h1 className="text-xl font-semibold text-zinc-900 mb-4">{isEdit ? 'Edit note' : 'New note'}</h1>
         <form onSubmit={submit} className="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
-          <Field>
-            <FieldLabel className="text-sm font-medium text-zinc-700">Title</FieldLabel>
+          <div className="space-y-2">
+            <Label>Title</Label>
             <Input
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-zinc-400"
               placeholder="Untitled"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-          </Field>
-          <Field>
-            <FieldLabel className="text-sm font-medium text-zinc-700">Note</FieldLabel>
+          </div>
+          <div className="space-y-2">
+            <Label>Note</Label>
             <Textarea
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm min-h-64 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+              className="min-h-64"
               placeholder="Write your note…"
               value={body}
-              onValueChange={setBody}
+              onChange={(e) => setBody(e.target.value)}
             />
-          </Field>
+          </div>
           <fieldset>
             <legend className="text-sm font-medium text-zinc-700 mb-2">Who can see this?</legend>
             <div className="grid gap-2 sm:grid-cols-3">
