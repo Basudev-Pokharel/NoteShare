@@ -373,35 +373,77 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
 function IncomingCallDialog() {
   const { call, acceptCall, declineCall } = useCall();
-  const open = call?.status === 'incoming';
+  const [minimized, setMinimized] = useState(false);
+  const incoming = call?.status === 'incoming';
+  const open = incoming && !minimized;
+
+  useEffect(() => {
+    if (!incoming) setMinimized(false);
+  }, [incoming]);
+
+  if (!incoming) return null;
+
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) declineCall(); }}>
-      <DialogContent className="w-80 max-w-[calc(100vw-2rem)]">
-        <div className="flex flex-col items-center text-center gap-2">
-          <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-pulse">
-            <Video size={26} />
+    <>
+      <Dialog open={open} onOpenChange={(next) => { if (!next) setMinimized(true); }}>
+        <DialogContent className="w-80 max-w-[calc(100vw-2rem)]">
+          <div className="flex flex-col items-center text-center gap-2">
+            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-pulse">
+              <Video size={26} />
+            </div>
+            <DialogTitle className="text-lg font-semibold text-zinc-900">Incoming video call</DialogTitle>
+            <DialogDescription className="text-sm text-zinc-500">
+              {call?.peerName ?? ''} is calling you
+            </DialogDescription>
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={declineCall}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 text-white text-sm font-medium hover:bg-red-500 transition-colors"
+              >
+                <PhoneOff size={16} /> Decline
+              </button>
+              <button
+                onClick={acceptCall}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-500 transition-colors"
+              >
+                <Phone size={16} /> Accept
+              </button>
+            </div>
           </div>
-          <DialogTitle className="text-lg font-semibold text-zinc-900">Incoming video call</DialogTitle>
-          <DialogDescription className="text-sm text-zinc-500">
-            {call?.peerName ?? ''} is calling you
-          </DialogDescription>
-          <div className="flex gap-3 mt-4">
+        </DialogContent>
+      </Dialog>
+
+      {minimized && (
+        <div className="fixed bottom-4 right-4 z-50 w-72 rounded-xl bg-white shadow-2xl border border-zinc-200 p-4">
+          <button
+            onClick={() => setMinimized(false)}
+            className="w-full flex items-center gap-3 text-left"
+          >
+            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-pulse shrink-0">
+              <Video size={18} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-zinc-900 truncate">Incoming video call</p>
+              <p className="text-xs text-zinc-500 truncate">{call.peerName} is calling you</p>
+            </div>
+          </button>
+          <div className="flex gap-2 mt-3">
             <button
               onClick={declineCall}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 text-white text-sm font-medium hover:bg-red-500 transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-red-600 text-white text-sm font-medium hover:bg-red-500 transition-colors"
             >
-              <PhoneOff size={16} /> Decline
+              <PhoneOff size={14} /> Decline
             </button>
             <button
               onClick={acceptCall}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-500 transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-500 transition-colors"
             >
-              <Phone size={16} /> Accept
+              <Phone size={14} /> Accept
             </button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      )}
+    </>
   );
 }
 

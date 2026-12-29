@@ -8,6 +8,7 @@ import type { Note } from '../types';
 import { VisibilityBadge } from './Home';
 import { useAuth } from '../auth';
 import Header from '../components/Header/Header';
+import Loading from '../components/Loading/Loading';
 
 export default function NoteView() {
   const { id } = useParams<{ id: string }>();
@@ -44,7 +45,7 @@ export default function NoteView() {
       </div>
     );
   }
-  if (!note) return <div className="min-h-screen bg-zinc-50 flex items-center justify-center text-zinc-500">Loading…</div>;
+  if (!note) return <Loading className="min-h-screen bg-zinc-50" />;
 
   const isOwner = note.owner_id === user?.id;
 

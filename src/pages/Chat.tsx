@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { ArrowLeft, Send, Video } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -89,6 +89,12 @@ export default function Chat() {
       <title>Messages</title>
       <Header />
       <main className="max-w-4xl mx-auto px-4 py-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 mb-4 px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-300 transition-colors"
+        >
+          <ArrowLeft size={14} /> Back to notes
+        </Link>
         <h1 className="text-xl font-semibold text-zinc-900 mb-4">Messages</h1>
         <div className="grid gap-4 md:grid-cols-[280px_1fr]">
           <aside className={`bg-white rounded-xl border border-zinc-200 overflow-hidden self-start ${conversationId ? 'hidden md:block' : ''}`}>
@@ -116,36 +122,58 @@ export default function Chat() {
             )}
           </aside>
 
-          <section className="bg-white rounded-xl border border-zinc-200 flex flex-col min-h-[480px]">
+          <section className="bg-white rounded-xl border border-zinc-200 flex flex-col min-h-[480px] overflow-hidden">
             {!conversationId ? (
-              <p className="p-6 text-sm text-zinc-500">Select a conversation, or open a public note and click “Message”.</p>
+              <div className="flex-1 flex flex-col items-center justify-center gap-2 p-6 text-center">
+                <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-1">
+                  <Send size={20} className="-rotate-45" />
+                </div>
+                <p className="text-sm font-medium text-zinc-700">No conversation selected</p>
+                <p className="text-xs text-zinc-500 max-w-xs">Select a conversation on the left, or open a public note and click “Message”.</p>
+              </div>
             ) : (
               <>
                 <div className="border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <button
                       onClick={() => navigate('/chat')}
                       title="Back to conversations"
-                      className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 hover:bg-zinc-100 transition-colors"
+                      className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 hover:bg-zinc-100 transition-colors shrink-0"
                     >
                       <ArrowLeft size={16} />
                     </button>
+                    <div className="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                      {(active?.other_name ?? '?').slice(0, 1).toUpperCase()}
+                    </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-zinc-900 truncate">{active?.other_name ?? 'Conversation'}</p>
-                      {inCallWithPeer && <p className="text-xs text-emerald-600">In call</p>}
+                      {inCallWithPeer ? (
+                        <p className="text-xs text-emerald-600 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          In call
+                        </p>
+                      ) : (
+                        <p className="text-xs text-zinc-400">Messages</p>
+                      )}
                     </div>
                   </div>
                   {active && !inCallWithPeer && (
-                    <Button
+                    <button
                       onClick={() => startCall(conversationId, active.other_id, active.other_name)}
                       title="Start video call"
-                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-400 transition-colors shrink-0"
+                      className="flex items-center justify-center w-9 h-9 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-400 transition-colors shrink-0"
                     >
-                      <Video size={14} /> <span className="hidden sm:inline">Call</span>
-                    </Button>
+                      <Video size={16} />
+                    </button>
                   )}
                 </div>
                 <div className="flex-1 min-h-0 max-h-[80vh] overflow-y-scroll p-4 space-y-3">
+                  {messages.length === 0 && (
+                    <div className="h-full flex flex-col items-center justify-center gap-1 text-center py-10">
+                      <p className="text-sm font-medium text-zinc-700">No messages yet</p>
+                      <p className="text-xs text-zinc-500">Send the first message to {active?.other_name ?? 'start the conversation'}.</p>
+                    </div>
+                  )}
                   {messages.map((m) => {
                     const mine = m.sender_id === user?.id;
                     return (

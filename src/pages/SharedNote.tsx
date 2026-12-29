@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../api';
 import type { Note } from '../types';
 import Header from '../components/Header/Header';
+import Loading from '../components/Loading/Loading';
 
 // Public page for link-shared notes — works without login
 export default function SharedNote() {
@@ -25,7 +26,7 @@ export default function SharedNote() {
       </div>
     );
   }
-  if (!note) return <div className="min-h-screen bg-zinc-50 flex items-center justify-center text-zinc-500">Loading…</div>;
+  if (!note) return <Loading className="min-h-screen bg-zinc-50" />;
 
   return (
     <div className="min-h-screen bg-zinc-50">

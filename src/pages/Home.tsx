@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { api } from '../api';
 import type { Note, Visibility } from '../types';
 import Header from '../components/Header/Header';
+import Loading from '../components/Loading/Loading';
 
 const VISIBILITY_META: Record<Visibility, { label: string; icon: typeof Lock; className: string }> = {
   private: { label: 'Private', icon: Lock, className: 'bg-zinc-200 text-zinc-700' },
@@ -70,7 +71,7 @@ export default function Home() {
   const noteList = (
     <>
       {loading ? (
-        <p className="text-zinc-500 text-sm">Loading…</p>
+       <Loading className="min-h-0 py-8" />
       ) : notes.length === 0 ? (
         <p className="text-zinc-500 text-sm">
           {tab === 'mine' ? 'No notes yet — create your first one.' : 'No public notes yet.'}
@@ -82,12 +83,12 @@ export default function Home() {
           {filteredNotes.map((note) => (
             <li
               key={note.id}
-              className="bg-white rounded-xl border border-zinc-200 p-4 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
+              className="bg-white rounded-xl border border-zinc-200 p-4 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 hover:bg-green-50"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <Link to={`/notes/${note.id}`} className="font-medium text-zinc-900 hover:underline truncate">
+                    <Link to={`/notes/${note.id}`} className="font-medium text-zinc-900 underline hover:text-green-700 truncate">
                       {note.title || 'Untitled'}
                     </Link>
                     <VisibilityBadge visibility={note.visibility} />

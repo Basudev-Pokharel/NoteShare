@@ -9,10 +9,11 @@ import SharedNote from './pages/SharedNote';
 import Chat from './pages/Chat';
 import type { ReactNode } from 'react';
 import { Toaster } from 'react-hot-toast';
+import Loading from './components/Loading/Loading';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-zinc-500">Loading…</div>;
+  if (loading) return <Loading className="min-h-screen bg-zinc-50" />;
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
